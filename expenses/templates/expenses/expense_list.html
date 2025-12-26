@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2 class="mb-3">Your Expenses</h2>
+  <a href="{% url 'add_expense' %}" class="btn btn-primary mb-3">Add New Expense</a>
+  <a href="{% url 'download_csv' %}" class="btn btn-success mb-3 ms-2">Download CSV Report</a>
+  <div class="mb-3">
+    <a href="{% url 'filter_expenses' 'today' %}" class="btn btn-outline-secondary btn-sm">Today</a>
+    <a href="{% url 'filter_expenses' 'week' %}" class="btn btn-outline-secondary btn-sm">This Week</a>
+    <a href="{% url 'filter_expenses' 'month' %}" class="btn btn-outline-secondary btn-sm">This Month</a>
+    <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary btn-sm">All</a>
+  </div>
+  <ul class="list-group mb-4">
+    {% for expense in expenses %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>
+          <strong>{{ expense.date }}</strong> - {{ expense.description }} -
+          <span class="text-success">₹{{ expense.amount }}</span> ({{ expense.category }})
+        </span>
+        <span>
+          <a href="{% url 'edit_expense' expense.id %}" class="btn btn-sm btn-info me-2">Edit</a>
+          <a href="{% url 'delete_expense' expense.id %}" class="btn btn-sm btn-danger">Delete</a>
+        </span>
+      </li>
+    {% empty %}
+      <li class="list-group-item">No expenses yet.</li>
+    {% endfor %}
+  </ul>
+  
+  <h4>Category Totals</h4>
+  <ul class="list-group mb-3">
+    {% for label, amount in categories_summary %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ label }}
+        <span class="badge bg-primary rounded-pill">₹{{ amount }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <h3>Category-wise Spending</h3>
+  <canvas id="categoryChart" width="400" height="200" class="mb-4"></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const categories = {{ category_labels|safe }};
+    const amounts = {{ category_amounts|safe }};
+
+    if (categories.length > 0 && amounts.length > 0) {
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      const myChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+              labels: categories,
+              datasets: [{
+                  label: 'Total Spent',
+                  data: amounts,
+                  backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                  borderColor: 'rgba(54, 162, 235, 1)',
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              scales: {
+                  y: { beginAtZero: true }
+              }
+          }
+      });
+    }
+  </script>
+{% endblock %}
